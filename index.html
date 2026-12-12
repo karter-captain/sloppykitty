@@ -1,44 +1,63 @@
 <!doctype html>
 <html class="landing" lang="en" manifest="cache.appcache">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>sloppykitty</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <!-- Every run starts from here. The referrer guard in jb.js arms the chain
-         only when it was reached from this page, so that a browser restoring
-         its last session cannot re-run it unattended. -->
-    <div id="brand"><b>sloppykitty</b></div>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>sloppykitty</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .run-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 60px);
+      gap: 24px;
+    }
+    .run-btn {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 4px solid #2f4a3c;
+      background: #16231d;
+      color: #7fd0a0;
+      font: 700 42px/1 "Segoe UI", system-ui, sans-serif;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .run-btn:hover, .run-btn:focus {
+      background: #1c3026;
+      border-color: #4a7a5c;
+      transform: scale(1.03);
+    }
+    .run-btn:active {
+      transform: scale(0.97);
+    }
+    .hint {
+      color: #7c8798;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-align: center;
+      max-width: 280px;
+    }
+  </style>
+</head>
+<body>
+  <div id="brand"><b>sloppykitty</b></div>
 
-    <div class="shell">
-      <main class="panel">
-        <p class="lede">PS4 firmware 12.00 &ndash; 14.02 · Afterglow</p>
+  <div class="run-wrap">
+    <button class="run-btn" id="run" type="button">RUN</button>
+    <p class="hint">14.02 · Afterglow · GoldHEN<br>one tap starts the chain</p>
+  </div>
 
-        <form class="pick" id="pick">
-          <label class="opt">
-            <input type="radio" name="payload" value="hen" />
-            <span>ps4-hen</span>
-          </label>
-          <label class="opt">
-            <input type="radio" name="payload" value="goldhen" checked />
-            <span>GoldHEN</span>
-          </label>
+  <p class="byline">afterglow by well0nez/m0zz · host: sloppykitty</p>
 
-          <label class="opt opt-auto">
-            <input type="checkbox" id="auto" checked />
-            <span>autostart</span>
-          </label>
-
-          <button class="btn" type="submit">start</button>
-          <p class="count" id="count"></p>
-          <p class="count" id="cache" aria-live="polite"></p>
-        </form>
-      </main>
-    </div>
-
-    <p class="byline">afterglow by well0nez/m0zz · host: sloppykitty</p>
-    <script src="launch.js"></script>
-  </body>
+  <script>
+    // Keep the original referrer guard: navigation must come from this page.
+    document.getElementById("run").addEventListener("click", function () {
+      location.href = "jb.html?log=1&afterglow=run&mode=goldhen";
+    });
+  </script>
+</body>
 </html>
