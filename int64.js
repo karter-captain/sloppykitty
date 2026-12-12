@@ -63,3 +63,6 @@ int64.prototype.sub64 = function (val) {
   if (new_lo > (this.low >>> 0)) new_hi--;
   return new int64(new_lo, new_hi);
 };
+
+// Export for ES modules (mem.js, afterglow.js, jb.js import it by name).
+export { int64 };

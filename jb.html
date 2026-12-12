@@ -19,17 +19,19 @@
       #spin { position: fixed; top: calc(50% + 20px); left: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 4px solid var(--line); border-top-color: var(--ok); border-radius: 50%; animation: spin 0.9s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
       #msg { position: fixed; top: 50%; left: 0; right: 0; transform: translateY(-50%); display: none; text-align: center; font-size: 16px; letter-spacing: 0.5px; }
-      #state, #out { display: none; }
       body.done #spin, body.fail #spin { display: none; }
       body.fail #msg { display: block; }
       body.done #msg { display: block; color: var(--ok); font-weight: 700; letter-spacing: 2px; }
-      body.log { display: flex; flex-direction: column; height: 100vh; }
-      body.log #spin, body.log #msg { display: none; }
-      body.log #wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 14px 18px 30px; }
-      body.log #state { display: block; margin: 0 0 8px; font-size: 22px; font-weight: 700; }
-      body.log #out { display: block; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--sunk); font: 12px/1.45 var(--mono); white-space: pre-wrap; }
+      /* log view: always on while debugging (removed the display:none default) */
+      body { display: flex; flex-direction: column; min-height: 100vh; }
+      #spin, #msg { display: none; }
+      #wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 14px 18px 30px; }
+      #state { display: block; margin: 0 0 8px; font-size: 22px; font-weight: 700; }
+      #out { display: block; flex: 1; min-height: 240px; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--sunk); font: 12px/1.45 var(--mono); white-space: pre-wrap; margin: 0; }
       .notice { margin: 1em 0; padding: 0.7em 1em; border: 2px solid #e66; background: #2a1414; color: #f99; font: 700 20px/1.4 var(--sans); }
       .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+      .dim { color: var(--dim); } .lv-err { color: var(--bad); } .lv-warn { color: var(--warn); } .lv-info { color: #9fb3d0; } .lv-log { color: var(--fg); } .lv-dbg { color: var(--dim); }
+      .ts { color: var(--faint); margin-right: 6px; }
       code { color: #9fb3d0; }
     </style>
   </head>
@@ -39,14 +41,80 @@
     <div id="spin"></div>
     <div id="msg"></div>
     <div id="wrap">
-      <div id="state"></div>
+      <div id="state">booting…</div>
       <pre id="out"></pre>
     </div>
-    <script src="int64.js"></script>
-    <script src="ps4_offsets.js"></script>
-    <script src="mem.js"></script>
-    <script src="core.js"></script>
-    <script src="jb.js"></script>
-    <script src="afterglow.js"></script>
+
+    <!-- On-page debug console. Runs BEFORE any module script so it captures
+         parse errors (SyntaxError in modules fires window 'error' events) and
+         every console.* call that follows. Stays visible with no ?log= needed. -->
+    <script>
+      (function () {
+        var out = document.getElementById("out");
+        var state = document.getElementById("state");
+        var started = Date.now();
+        function pad(n, w) { n = String(n); while (n.length < w) n = "0" + n; return n; }
+        function stamp() {
+          var ms = Date.now() - started;
+          return pad((ms / 1000) | 0, 3) + "." + pad(ms % 1000, 3);
+        }
+        function fmt(v) {
+          if (v === null) return "null";
+          if (v === undefined) return "undefined";
+          if (typeof v === "string") return v;
+          if (v instanceof Error) {
+            return v.name + ": " + v.message + (v.stack ? "\n" + v.stack : "");
+          }
+          try { return JSON.stringify(v); }
+          catch (_) { try { return String(v); } catch (__) { return "[unserializable]"; } }
+        }
+        function write(level, args) {
+          if (!out) return;
+          var line = document.createElement("div");
+          line.className = "lv-" + level;
+          var t = document.createElement("span");
+          t.className = "ts";
+          t.textContent = "[" + stamp() + "]";
+          line.appendChild(t);
+          var body = Array.prototype.map.call(args, fmt).join(" ");
+          line.appendChild(document.createTextNode(body));
+          out.appendChild(line);
+          out.scrollTop = out.scrollHeight;
+        }
+        // Mirror console.* to the on-page log, keeping the originals too.
+        var orig = {};
+        ["log", "info", "warn", "error", "debug"].forEach(function (k) {
+          orig[k] = console[k] ? console[k].bind(console) : function () {};
+          console[k] = function () {
+            try { write(k === "log" ? "log" : k === "info" ? "info" : k === "warn" ? "warn" : k === "error" ? "err" : "dbg", arguments); } catch (_) {}
+            try { orig[k].apply(console, arguments); } catch (_) {}
+          };
+        });
+        // Uncaught synchronous errors (including module parse SyntaxErrors).
+        window.addEventListener("error", function (ev) {
+          var msg = ev && ev.message ? ev.message : "unknown error";
+          var where = ev && ev.filename ? ev.filename + ":" + ev.lineno + ":" + ev.colno : "";
+          write("err", ["[window.error]", msg, where].concat(ev.error ? [ev.error] : []));
+          if (state) state.textContent = "error — see log";
+          document.body.classList.add("fail");
+        }, true);
+        window.addEventListener("unhandledrejection", function (ev) {
+          var reason = ev && ("reason" in ev) ? ev.reason : "(no reason)";
+          write("err", ["[unhandledrejection]", reason]);
+          if (state) state.textContent = "error — see log";
+          document.body.classList.add("fail");
+        });
+        // A quick heartbeat so you know the console itself is alive even if
+        // every module below fails to load.
+        console.info("sloppykitty on-page console ready — UA:", navigator.userAgent);
+        console.info("location:", location.href);
+        window.__onPageLog = { write: write, started: started };
+      })();
+    </script>
+
+    <!-- Single module entry. jb.js imports core/mem/int64/ps4_offsets and
+         dynamic-imports afterglow. Loading it as a module is what actually
+         enables the `import`/`export` keywords those files use. -->
+    <script type="module" src="./jb.js"></script>
   </body>
 </html>
