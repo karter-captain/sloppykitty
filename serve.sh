@@ -1,9 +1,6 @@
 #!/bin/sh
-# Minimal static server for the afterglow / sloppykitty host.
-# Usage: ./serve.sh   or   AFTERGLOW_PORT=8080 ./serve.sh
-
+# Static server for sloppykitty / afterglow host
 PORT=${AFTERGLOW_PORT:-8000}
-
 python3 - "$PORT" <<'PY'
 import http.server, socketserver, sys, os
 port = int(sys.argv[1])
