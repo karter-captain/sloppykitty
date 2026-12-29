@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071522" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>ElNino-Improved — PS5 14.xx FontRanges (14.42 tuned)</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .controls { margin: 1rem 0; padding: 0.75rem; background: #0d1b2a; border-radius: 6px; font-size: 0.9rem; }
+      .controls label { margin-right: 1rem; }
+      .controls input[type=number] { width: 4rem; }
+      .status-extra { margin-top: 0.5rem; font-family: monospace; color: #8ecae6; }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <div class="brand-row">
+          <div class="brand-copy">
+            <h1>ElNino-Improved</h1>
+            <p class="creators">14.42-tuned host · observer + fd-reclaim recovery</p>
+            <p class="fw-detect" id="fw-detect" aria-live="polite">Detecting firmware…</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="controls">
+        <label>Max retries: <input id="max-retries" type="number" value="4" min="1" max="8" /></label>
+        <label>Retry delay (ms): <input id="retry-delay" type="number" value="1800" min="500" max="8000" /></label>
+        <label><input id="auto-retry" type="checkbox" checked /> Auto-retry on no-observer / P12FD_ENTRY_MISS</label>
+        <div class="status-extra" id="status-extra">idle</div>
+      </div>
+
+      <section class="console" aria-label="Jailbreak logs">
+        <div class="console-header">
+          <div class="console-heading">
+            <span class="console-icon" aria-hidden="true">>_</span>
+            <h2>Logs</h2>
+          </div>
+          <span class="console-status"><span class="status-dot" id="status-dot"></span><span id="status-text">Ready</span></span>
+        </div>
+        <div class="log-output" id="log-output" role="log" aria-live="polite">
+          <pre id="console"></pre>
+        </div>
+        <div class="console-footer"><span>CONSOLE OUTPUT</span><span id="log-count">improved host</span></div>
+      </section>
+
+      <p id="success-banner" class="success-banner" role="status" hidden></p>
+      <p id="restart-banner" class="restart-banner" role="alert" hidden>
+        &#9888; Unrecoverable — full power cycle + clear browser data, then reload.
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        const FALLBACK = 'https://breadjs.github.io/elnino/src/main.js';
+        const cacheBust = '?v=' + Date.now();
+        function load(src, onerror) {
+          const script = document.createElement('script');
+          script.src = src + cacheBust;
+          script.async = false;
+          if (onerror) script.onerror = onerror;
+          document.body.appendChild(script);
+        }
+        // Prefer local improved main if present, else upstream
+        load('src/main-improved.js', function () {
+          load(FALLBACK);
+        });
+      })();
+    </script>
+  </body>
+</html>
