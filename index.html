@@ -52,6 +52,7 @@
         &#9888; Still failing after retries — try a soft reload first (page refresh). Full power cycle only if the next attempt also dies.
       </p>
     </main>
+
     <script>
       (function () {
         const cacheBust = '?v=' + Date.now();
@@ -62,12 +63,10 @@
           if (onerror) script.onerror = onerror;
           document.body.appendChild(script);
         }
-        // Flat layout: improved host at root, falls back to any existing main.js
         load('main-improved.js', function () {
           load('main.js');
         });
       })();
     </script>
-  
   </body>
 </html>
