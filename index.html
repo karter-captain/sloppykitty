@@ -36,7 +36,7 @@
       <section class="console" aria-label="Jailbreak logs">
         <div class="console-header">
           <div class="console-heading">
-            <span class="console-icon" aria-hidden="true">>_</span>
+            <span class="console-icon" aria-hidden="true">&gt;_</span>
             <h2>Logs</h2>
           </div>
           <span class="console-status"><span class="status-dot" id="status-dot"></span><span id="status-text">Ready</span></span>
@@ -49,7 +49,7 @@
 
       <p id="success-banner" class="success-banner" role="status" hidden></p>
       <p id="restart-banner" class="restart-banner" role="alert" hidden>
-        &#9888; Unrecoverable — full power cycle + clear browser data, then reload.
+        &#9888; Still failing after retries — try a soft reload first (page refresh). Full power cycle only if the next attempt also dies.
       </p>
     </main>
 
@@ -64,7 +64,6 @@
           if (onerror) script.onerror = onerror;
           document.body.appendChild(script);
         }
-        // Prefer local improved main if present, else upstream
         load('src/main-improved.js', function () {
           load(FALLBACK);
         });
