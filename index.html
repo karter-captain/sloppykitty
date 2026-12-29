@@ -52,10 +52,8 @@
         &#9888; Still failing after retries — try a soft reload first (page refresh). Full power cycle only if the next attempt also dies.
       </p>
     </main>
-
     <script>
       (function () {
-        const FALLBACK = 'https://breadjs.github.io/elnino/src/main.js';
         const cacheBust = '?v=' + Date.now();
         function load(src, onerror) {
           const script = document.createElement('script');
@@ -64,10 +62,12 @@
           if (onerror) script.onerror = onerror;
           document.body.appendChild(script);
         }
-        load('src/main-improved.js', function () {
-          load(FALLBACK);
+        // Flat layout: improved host at root, falls back to any existing main.js
+        load('main-improved.js', function () {
+          load('main.js');
         });
       })();
     </script>
+  
   </body>
 </html>
